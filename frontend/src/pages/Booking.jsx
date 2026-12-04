@@ -12,13 +12,55 @@ function Booking() {
     const [email, setEmail] = useState('');
     const [date, setDate] = useState('');
     const [travellers, setTravellers] = useState('1');
+    const [loading, setLoading] = useState(false);
 
-    const handleBooking = (e) => {
+    const handleBooking = async (e) => {
         e.preventDefault();
 
-        alert('Booking submitted successfully!');
+        setLoading(true);
 
-        navigate('/mybookings');
+        try {
+            const bookingData = {
+                customer_name: name,
+                email: email,
+                booking_date: date,
+                travellers: Number(travellers),
+                item_title: item.title || 'Travel Booking',
+                item_details: item.details || '',
+                price: Number(
+                    String(item.price || '0').replace(/[^\d.]/g, '')
+                )
+            };
+
+            const response = await fetch(
+                'http://localhost:5000/api/bookings',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(bookingData)
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || 'Booking could not be completed.'
+                );
+            }
+
+            alert('Booking confirmed and saved successfully!');
+
+            navigate('/mybookings');
+
+        } catch (error) {
+            console.error('Booking Error:', error);
+            alert(error.message || 'Unable to connect to the server.');
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -68,7 +110,9 @@ function Booking() {
                         <option value="5">5 Travellers</option>
                     </select>
 
-                    <button type="submit">Confirm Booking</button>
+                    <button type="submit" disabled={loading}>
+                        {loading ? 'Booking...' : 'Confirm Booking'}
+                    </button>
                 </form>
             </div>
         </div>

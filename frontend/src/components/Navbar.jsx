@@ -14,6 +14,7 @@ function Navbar() {
                 <Link to="/flights">Flights</Link>
                 <Link to="/hotels">Hotels</Link>
                 <Link to="/holidays">Holidays</Link>
+                <Link to="/mybookings">My Bookings</Link>
                 <Link to="/login">Login</Link>
             </div>
         </nav>
